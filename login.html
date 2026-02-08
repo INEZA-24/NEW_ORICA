@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORICA | Professional Login</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Our CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        /* Additional styles for login page */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--soil-light) 0%, var(--sand) 100%);
+            padding: 2rem;
+        }
+        
+        .login-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 20px 40px var(--shadow-heavy);
+            width: 100%;
+            max-width: 450px;
+            overflow: hidden;
+        }
+        
+        .login-header {
+            background: var(--soil-dark);
+            color: white;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .login-header .logo {
+            font-size: 2.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+        }
+        
+        .login-header h1 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .login-header p {
+            color: var(--soil-light);
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .login-body {
+            padding: 2.5rem 2rem;
+        }
+        
+        .login-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .login-tab {
+            flex: 1;
+            padding: 1rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+        
+        .login-tab.active {
+            color: var(--soil-dark);
+        }
+        
+        .login-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-gold);
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .login-form {
+            display: none;
+        }
+        
+        .login-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all var(--transition-fast);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+        
+        .form-input.has-error {
+            border-color: #dc3545;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .form-hint {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+        
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-gold);
+        }
+        
+        .forgot-password {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+        
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .login-divider {
+            text-align: center;
+            margin: 2rem 0;
+            position: relative;
+            color: var(--text-muted);
+        }
+        
+        .login-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+        
+        .login-divider span {
+            background: var(--bg-secondary);
+            padding: 0 1rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .demo-accounts {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .demo-accounts h4 {
+            color: var(--soil-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .demo-account {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .demo-account:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+        }
+        
+        .demo-account:last-child {
+            margin-bottom: 0;
+        }
+        
+        .demo-account h5 {
+            color: var(--soil-medium);
+            margin-bottom: 0.25rem;
+        }
+        
+        .demo-account p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+        
+        .login-footer {
+            text-align: center;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+        
+        .login-footer a {
+            color: var(--accent-gold);
+            text-decoration: none;
+        }
+        
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Judge access button */
+        .judge-access {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--soil-dark);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Header -->
+            <div class="login-header">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" style="position: absolute; top: 16px; right: 16px;">
+                    <i class="fas fa-sun"></i>
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="logo">
+                    <i class="fas fa-globe-africa"></i>
+                </div>
+                <h1>ORICA Platform</h1>
+                <p>Professional Archaeological Intelligence System</p>
+            </div>
+            
+            <!-- Body -->
+            <div class="login-body">
+                <!-- Tabs -->
+                <div class="login-tabs">
+                    <button class="login-tab active" data-tab="archaeologist">
+                        <i class="fas fa-user-tie"></i> Archaeologist
+                    </button>
+                    <button class="login-tab" data-tab="collector">
+                        <i class="fas fa-users"></i> Collector
+                    </button>
+                </div>
+                
+                <!-- Archaeologist Login Form -->
+                <div class="login-form active" id="archaeologistForm">
+                    <form id="archaeologistLoginForm">
+                        <div class="form-group">
+                            <label class="form-label" for="archEmail">
+                                <i class="fas fa-envelope"></i> Professional Email
+                            </label>
+                            <input type="email" id="archEmail" class="form-input" 
+                                   placeholder="name@university.edu" required>
+                            <div class="error-message" id="archEmailError">
+                                Please enter a valid professional email
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="archPassword">
+                                <i class="fas fa-lock"></i> Password
+                            </label>
+                            <input type="password" id="archPassword" class="form-input" 
+                                   placeholder="Enter your password" required>
+                            <div class="error-message" id="archPasswordError">
+                                Password is required
+                            </div>
+                        </div>
+                        
+                        <div class="remember-forgot">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="rememberArch">
+                                <label for="rememberArch">Remember me</label>
+                            </div>
+                            <a href="#" class="forgot-password">Forgot password?</a>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary login-btn">
+                            <i class="fas fa-sign-in-alt"></i> Login as Archaeologist
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Collector Login Form -->
+                <div class="login-form" id="collectorForm">
+                    <form id="collectorLoginForm">
+                        <div class="form-group">
+                            <label class="form-label" for="collectorEmail">
+                                <i class="fas fa-envelope"></i> Email Address
+                            </label>
+                            <input type="email" id="collectorEmail" class="form-input" 
+                                   placeholder="your.email@example.com" required>
+                            <div class="error-message" id="collectorEmailError">
+                                Please enter a valid email
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="collectorPassword">
+                                <i class="fas fa-lock"></i> Password
+                            </label>
+                            <input type="password" id="collectorPassword" class="form-input" 
+                                   placeholder="Enter your password" required>
+                            <div class="error-message" id="collectorPasswordError">
+                                Password is required
+                            </div>
+                        </div>
+                        
+                        <p class="form-hint">
+                            <i class="fas fa-info-circle"></i> Collector accounts must be approved by ORICA administrators.
+                        </p>
+                        
+                        <button type="submit" class="btn btn-secondary login-btn">
+                            <i class="fas fa-sign-in-alt"></i> Login as Collector
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Demo Accounts -->
+                <div class="demo-accounts">
+                    <h4><i class="fas fa-vial"></i> Demo Accounts</h4>
+                    
+                    <div class="demo-account" data-email="archaeologist@orica.africa" data-password="arch123" data-role="archaeologist">
+                        <h5><i class="fas fa-user-tie"></i> Archaeologist Demo</h5>
+                        <p>Email: archaeologist@orica.africa</p>
+                        <p>Password: arch123</p>
+                    </div>
+                    
+                    <div class="demo-account" data-email="collector@orica.africa" data-password="collector123" data-role="collector">
+                        <h5><i class="fas fa-users"></i> Collector Demo</h5>
+                        <p>Email: collector@orica.africa</p>
+                        <p>Password: collector123</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="login-footer">
+                <p>Don't have an account? <a href="#" id="requestAccess">Request Access</a></p>
+                <p>Return to <a href="index.html">Public Site</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hidden Judge Access Button -->
+    <button class="judge-access" id="judgeAccessBtn">
+        <i class="fas fa-gavel"></i> Judge Access
+    </button>
+    
+    <!-- JavaScript Files -->
+    <script src="js/theme.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Login page specific JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ensure demo accounts exist and are valid
+            function ensureDemoUsers() {
+                const users = JSON.parse(localStorage.getItem('orica_users')) || [];
+                const demoUsers = [
+                    {
+                        email: "archaeologist@orica.africa",
+                        password: "arch123",
+                        name: "Dr. Amina Okafor",
+                        role: "archaeologist",
+                        country: "Nigeria",
+                        expertise: "Iron Age Archaeology",
+                        institution: "University of Lagos",
+                        approved: true
+                    },
+                    {
+                        email: "collector@orica.africa",
+                        password: "collector123",
+                        name: "John Kamau",
+                        role: "collector",
+                        country: "Kenya",
+                        region: "Western Kenya",
+                        approved: true
+                    }
+                ];
+                
+                let changed = false;
+                demoUsers.forEach(demo => {
+                    const existing = users.find(u => u.email === demo.email);
+                    if (existing) {
+                        // Keep IDs but ensure credentials/approval are valid
+                        existing.password = demo.password;
+                        existing.role = demo.role;
+                        existing.approved = true;
+                        changed = true;
+                    } else {
+                        const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
+                        users.push({
+                            id: newId,
+                            createdAt: new Date().toISOString(),
+                            ...demo
+                        });
+                        changed = true;
+                    }
+                });
+                
+                if (changed) {
+                    localStorage.setItem('orica_users', JSON.stringify(users));
+                }
+            }
+            
+            ensureDemoUsers();
+
+            // Tab switching
+            const tabs = document.querySelectorAll('.login-tab');
+            const forms = document.querySelectorAll('.login-form');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.dataset.tab;
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Show corresponding form
+                    forms.forEach(form => {
+                        form.classList.remove('active');
+                        if (form.id === `${tabName}Form`) {
+                            form.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Demo account auto-fill
+            const demoAccounts = document.querySelectorAll('.demo-account');
+            demoAccounts.forEach(account => {
+                account.addEventListener('click', () => {
+                    const email = account.dataset.email;
+                    const password = account.dataset.password;
+                    const role = account.dataset.role;
+                    
+                    // Set active tab based on role
+                    const activeTab = document.querySelector(`.login-tab[data-tab="${role}"]`);
+                    if (activeTab) {
+                        activeTab.click();
+                    }
+                    
+                    // Fill form fields
+                    if (role === 'archaeologist') {
+                        document.getElementById('archEmail').value = email;
+                        document.getElementById('archPassword').value = password;
+                    } else if (role === 'collector') {
+                        document.getElementById('collectorEmail').value = email;
+                        document.getElementById('collectorPassword').value = password;
+                    }
+                    
+                    // Highlight the selected demo account
+                    demoAccounts.forEach(acc => acc.style.borderColor = 'var(--border-color)');
+                    account.style.borderColor = 'var(--accent-gold)';
+                });
+            });
+            
+            // Form validation and submission
+            const archForm = document.getElementById('archaeologistLoginForm');
+            const collectorForm = document.getElementById('collectorLoginForm');
+            
+            if (archForm) {
+                archForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const email = document.getElementById('archEmail').value;
+                    const password = document.getElementById('archPassword').value;
+                    
+                    // Simple validation
+                    let valid = true;
+                    
+                    if (!email || !email.includes('@')) {
+                        document.getElementById('archEmailError').classList.add('show');
+                        document.getElementById('archEmail').classList.add('has-error');
+                        valid = false;
+                    }
+                    
+                    if (!password) {
+                        document.getElementById('archPasswordError').classList.add('show');
+                        document.getElementById('archPassword').classList.add('has-error');
+                        valid = false;
+                    }
+                    
+                    if (valid) {
+                        // Attempt login
+                        const result = oricaData.authenticateUser(email, password);
+                        
+                        if (result.success) {
+                            // Save user to session
+                            localStorage.setItem('current_user', JSON.stringify(result.user));
+                            
+                            // Show success message
+                            showLoginSuccess(result.user);
+                            
+                            // Redirect to dashboard after delay
+                            setTimeout(() => {
+                                window.location.href = 'archaeologist.html';
+                            }, 1500);
+                        } else {
+                            showLoginError(result.message);
+                        }
+                    }
+                });
+            }
+            
+            if (collectorForm) {
+                collectorForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const email = document.getElementById('collectorEmail').value;
+                    const password = document.getElementById('collectorPassword').value;
+                    
+                    // Simple validation
+                    let valid = true;
+                    
+                    if (!email || !email.includes('@')) {
+                        document.getElementById('collectorEmailError').classList.add('show');
+                        document.getElementById('collectorEmail').classList.add('has-error');
+                        valid = false;
+                    }
+                    
+                    if (!password) {
+                        document.getElementById('collectorPasswordError').classList.add('show');
+                        document.getElementById('collectorPassword').classList.add('has-error');
+                        valid = false;
+                    }
+                    
+                    if (valid) {
+                        // Attempt login
+                        const result = oricaData.authenticateUser(email, password);
+                        
+                        if (result.success) {
+                            // Save user to session
+                            localStorage.setItem('current_user', JSON.stringify(result.user));
+                            
+                            // Show success message
+                            showLoginSuccess(result.user);
+                            
+                            // Redirect to dashboard after delay
+                            setTimeout(() => {
+                                window.location.href = 'collector.html';
+                            }, 1500);
+                        } else {
+                            showLoginError(result.message);
+                        }
+                    }
+                });
+            }
+            
+            // Clear error on input
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    input.classList.remove('has-error');
+                    const errorId = input.id + 'Error';
+                    const errorElement = document.getElementById(errorId);
+                    if (errorElement) {
+                        errorElement.classList.remove('show');
+                    }
+                });
+            });
+            
+            // Request access link
+            document.getElementById('requestAccess').addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('Access request feature would be implemented in a full version. For demo, use the provided accounts.');
+            });
+            
+            // Judge access button
+            document.getElementById('judgeAccessBtn').addEventListener('click', () => {
+                const password = prompt('Enter judge access password:');
+                if (password === 'ORICA2026' || password === 'demo') {
+                    window.location.href = 'admin.html';
+                } else {
+                    alert('Access denied. Please use the demo accounts.');
+                }
+            });
+            
+            // Clear error on input
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.addEventListener('focus', () => {
+                    input.classList.remove('has-error');
+                    const errorId = input.id + 'Error';
+                    document.getElementById(errorId)?.classList.remove('show');
+                });
+            });
+        });
+        
+        function showLoginSuccess(user) {
+            // Create success message
+            const message = document.createElement('div');
+            message.className = 'login-success';
+            message.innerHTML = `
+                <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 9999;">
+                    <div style="background: var(--bg-secondary); padding: 3rem; border-radius: var(--radius-xl); text-align: center; max-width: 400px;">
+                        <div style="font-size: 3rem; color: var(--accent-gold); margin-bottom: 1rem;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h3 style="color: var(--soil-dark); margin-bottom: 1rem;">Login Successful!</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                            Welcome back, <strong>${user.name}</strong>!
+                            Redirecting to your dashboard...
+                        </p>
+                        <div style="width: 100%; height: 4px; background: var(--border-color); border-radius: 2px; overflow: hidden;">
+                            <div style="width: 100%; height: 100%; background: var(--accent-gold); animation: progress 1.5s linear;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes progress {
+                    from { transform: translateX(-100%); }
+                    to { transform: translateX(0); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(message);
+        }
+        
+        function showLoginError(errorMessage) {
+            // Create error message
+            const message = document.createElement('div');
+            message.className = 'login-error';
+            message.innerHTML = `
+                <div style="position: fixed; top: 20px; right: 20px; background: #dc3545; color: white; padding: 1rem 1.5rem; border-radius: var(--radius-md); box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 1rem; z-index: 9999; max-width: 400px;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>Login Failed</strong>
+                        <p style="margin: 0.25rem 0 0; font-size: 0.9rem;">${errorMessage}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: white; cursor: pointer; margin-left: auto;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(message);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (document.body.contains(message)) {
+                    message.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORICA</title>
+    
+    <!-- Leaflet CSS & JS MUST COME FIRST -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Leaflet Marker Cluster -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Our CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+    <!-- Header/Navigation -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-globe-africa"></i></div>
+                <div class="logo-text">
+                    <h1>ORICA</h1>
+                    <p class="logo-subtitle">On-site Research Information Collection and Analysis System</p>
+                </div>
+            </div>
+            
+            <nav class="nav">
+                <a href="#discoveries"><i class="fas fa-compass"></i> Discoveries</a>
+                <a href="#map"><i class="fas fa-map"></i> Map</a>
+                <a href="#about"><i class="fas fa-info-circle"></i> How It Works</a>
+                <a href="login.html" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Professional Login</a>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <i class="fas fa-sun"></i>
+                    <i class="fas fa-moon"></i>
+                </button>
+            </nav>
+            
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2> Preserving Africa's True History</h2>
+                <p class="hero-subtitle">Bridging the gap between local oral traditions and archaeological science to uncover authentic heritage sites across Africa.</p>
+                
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+                        <div class="stat-number" id="storiesCount">247</div>
+                        <div class="stat-label">Oral Stories Collected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-search-location"></i></div>
+                        <div class="stat-number" id="sitesCount">42</div>
+                        <div class="stat-label">Sites Verified</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-globe-africa"></i></div>
+                        <div class="stat-number" id="countriesCount">15</div>
+                        <div class="stat-label">African Countries</div>
+                    </div>
+                </div>
+                
+                <div class="hero-buttons">
+                    <a href="#discoveries" class="btn btn-secondary"><i class="fas fa-binoculars"></i> Explore Discoveries</a>
+                    <a href="#about" class="btn btn-outline"><i class="fas fa-play-circle"></i> See How It Works</a>
+                </div>
+            </div>
+            
+            <div class="hero-image">
+                <div class="did-you-know-card" id="didYouKnowCard" aria-live="polite">
+                    <div class="did-you-know-header">
+                        <span class="did-you-know-badge">
+                            <i class="fas fa-lightbulb"></i> Did You Know?
+                        </span>
+                    </div>
+                    <div class="did-you-know-body">
+                        <h3 id="didYouKnowTitle">Loading archaeological insight...</h3>
+                        <p id="didYouKnowText">Preparing a verified fact from ORICA’s research archive.</p>
+                        <div class="did-you-know-meta">
+                            <span id="didYouKnowAuthor">By ORICA Archaeologist</span>
+                            <span id="didYouKnowUpdated"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+  <!-- Map Section -->
+<section id="map" class="map-section">
+    <div class="container">
+        <h2 class="section-title">Interactive Archaeological Map</h2>
+        <p class="section-subtitle">Explore verified heritage sites based on local oral histories across Africa</p>
+        
+        <div class="map-container">
+            <!-- Real Interactive Map -->
+            <div class="map-wrapper">
+                <div id="africaMap" style="height: 500px; border-radius: var(--radius-lg); overflow: hidden;"></div>
+            </div>
+            
+            <div class="map-controls">
+                <div class="map-legend">
+                    <h4><i class="fas fa-key"></i> Map Legend</h4>
+                    <div class="legend-item">
+                        <span class="legend-color verified"></span>
+                        <span>Verified Archaeological Site</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color pending"></span>
+                        <span>Oral Story Location</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color sacred"></span>
+                        <span>Sacred/Restricted Site</span>
+                    </div>
+                </div>
+                
+                <div class="map-filters">
+                    <h4><i class="fas fa-filter"></i> Filter Sites</h4>
+                    <select id="countryFilter" class="filter-select">
+                        <option value="all">All African Countries</option>
+                        <option value="rwanda">Rwanda</option>
+                        <option value="kenya">Kenya</option>
+                        <option value="tanzania">Tanzania</option>
+                        <option value="uganda">Uganda</option>
+                        <option value="ethiopia">Ethiopia</option>
+                        <option value="nigeria">Nigeria</option>
+                        <option value="ghana">Ghana</option>
+                        <option value="southafrica">South Africa</option>
+                        <option value="egypt">Egypt</option>
+                    </select>
+                    
+                    <select id="typeFilter" class="filter-select">
+                        <option value="all">All Site Types</option>
+                        <option value="burial">Burial Sites</option>
+                        <option value="settlement">Ancient Settlements</option>
+                        <option value="sacred">Sacred Sites</option>
+                        <option value="cave">Cave/Rock Art</option>
+                        <option value="artifact">Artifact Locations</option>
+                    </select>
+                    
+                    <div class="map-actions">
+                        <button class="btn btn-outline btn-small" id="zoomInBtn">
+                            <i class="fas fa-search-plus"></i> Zoom In
+                        </button>
+                        <button class="btn btn-outline btn-small" id="zoomOutBtn">
+                            <i class="fas fa-search-minus"></i> Zoom Out
+                        </button>
+                        <button class="btn btn-outline btn-small" id="resetViewBtn">
+                            <i class="fas fa-globe-africa"></i> Reset View
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+    <!-- Discoveries Section -->
+    <section id="discoveries" class="discoveries-section">
+        <div class="container">
+            <h2 class="section-title">Recent Archaeological Discoveries</h2>
+            <p class="section-subtitle">Verified sites uncovered through local oral history preservation</p>
+            
+            <div class="discoveries-grid" id="discoveriesGrid">
+                <!-- Discovery cards will be loaded here by JavaScript -->
+                <div class="loading-placeholder">
+                    <div class="loading-skeleton"></div>
+                    <div class="loading-skeleton"></div>
+                    <div class="loading-skeleton"></div>
+                </div>
+            </div>
+            
+            <div class="center">
+                <button class="btn btn-outline" id="loadMoreBtn">
+                    <i class="fas fa-sync-alt"></i> Load More Discoveries
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="about" class="workflow-section">
+        <div class="container">
+            <h2 class="section-title">How ORICA Transforms Archaeological Discovery</h2>
+            
+            <div class="workflow">
+                <div class="workflow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-icon"><i class="fas fa-user-friends"></i></div>
+                    <h3>Collect Oral Histories</h3>
+                    <p>Local community members record stories, traditions, and knowledge from elders about historical sites and cultural heritage.</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-icon"><i class="fas fa-microscope"></i></div>
+                    <h3>Scientific Verification</h3>
+                    <p>Archaeologists review, verify, and cross-reference oral histories with existing archaeological data and field surveys.</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-icon"><i class="fas fa-database"></i></div>
+                    <h3>Digital Preservation</h3>
+                    <p>Verified information is digitized, geotagged, and stored in a secure database for future research and education.</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-icon"><i class="fas fa-share-alt"></i></div>
+                    <h3>Knowledge Sharing</h3>
+                    <p>Discoveries are shared with the global archaeological community, educational institutions, and the public.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Impact Section -->
+    <section class="impact-section">
+        <div class="container">
+            <h2 class="section-title">Transforming African Archaeology</h2>
+            
+            <div class="impact-stats">
+                <div class="impact-card">
+                    <i class="fas fa-clock"></i>
+                    <h3>94% Faster</h3>
+                    <p>Site discovery time reduced from months to weeks</p>
+                </div>
+                
+                <div class="impact-card">
+                    <i class="fas fa-balance-scale"></i>
+                    <h3>Decolonized Data</h3>
+                    <p>Authentic local perspectives preserved, not colonial records</p>
+                </div>
+                
+                <div class="impact-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>10x More Sites</h3>
+                    <p>Increased discovery rate through community involvement</p>
+                </div>
+                
+                <div class="impact-card">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h3>Educational Resource</h3>
+                    <p>Used by universities and schools across Africa</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Join the Movement to Preserve Africa's Heritage</h2>
+                <p>Whether you're an archaeologist, community member, or researcher, you can contribute to preserving authentic African history.</p>
+                
+                <div class="cta-buttons">
+                    <a href="login.html" class="btn btn-primary btn-large">
+                        <i class="fas fa-user-tie"></i> I'm an Archaeologist
+                    </a>
+                    <a href="login.html" class="btn btn-secondary btn-large">
+                        <i class="fas fa-users"></i> I'm a Community Collector
+                    </a>
+                    <a href="#discoveries" class="btn btn-outline btn-large">
+                        <i class="fas fa-book-reader"></i> Explore Public Archive
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-globe-africa"></i>
+                    <div>
+                        <h3>ORICA</h3>
+                        <p>Oral History & Archaeological Intelligence Platform</p>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Platform</h4>
+                        <a href="#discoveries"><i class="fas fa-chevron-right"></i> Discoveries</a>
+                        <a href="#map"><i class="fas fa-chevron-right"></i> Interactive Map</a>
+                        <a href="#about"><i class="fas fa-chevron-right"></i> How It Works</a>
+                    </div>
+                    
+                    <div class="footer-column">
+                        <h4>For Professionals</h4>
+                        <a href="login.html"><i class="fas fa-chevron-right"></i> Archaeologist Login</a>
+                        <a href="login.html"><i class="fas fa-chevron-right"></i> Collector Login</a>
+                        <a href="#" id="researchAccess"><i class="fas fa-chevron-right"></i> Research Access</a>
+                    </div>
+                    
+                    <div class="footer-column">
+                        <h4>Contact & Support</h4>
+                        <p><i class="fas fa-envelope"></i> contact@orica.africa</p>
+                        <p><i class="fas fa-phone"></i> +250 732 893 456</p>
+                        <p><i class="fas fa-map-marker-alt"></i> Kigali, Rwanda</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 ORICA Platform. All rights reserved.</p>
+                <p>Preserving authentic African heritage through community collaboration.</p>
+                <div class="footer-social">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-researchgate"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="js/theme.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+     <script src="js/map.js"></script>
+</body>
+</html>

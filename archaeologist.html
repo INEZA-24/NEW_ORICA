@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORICA | Archaeologist Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* Archaeologist Dashboard Styles */
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+            background: var(--bg-primary);
+        }
+        
+        /* Sidebar */
+        .archaeologist-sidebar {
+            width: 300px;
+            background: var(--soil-dark);
+            color: white;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            flex-shrink: 0;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .archaeologist-avatar {
+            width: 80px;
+            height: 80px;
+            background: var(--accent-gold);
+            color: var(--soil-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+        
+        .archaeologist-info h3 {
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .archaeologist-info p {
+            color: var(--soil-light);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        
+        .archaeologist-stats {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem 0;
+        }
+        
+        .stat-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .stat-label {
+            color: var(--soil-light);
+            font-size: 0.9rem;
+        }
+        
+        .stat-value {
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .sidebar-nav {
+            padding: 1.5rem;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--soil-light);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .nav-item.active {
+            background: var(--accent-gold);
+            color: var(--soil-dark);
+            font-weight: 500;
+        }
+        
+        .nav-badge {
+            background: #dc3545;
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.1rem 0.5rem;
+            border-radius: 10px;
+            margin-left: auto;
+        }
+        
+        .sidebar-footer {
+            padding: 1.5rem;
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Main Content */
+        .archaeologist-main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-header h1 {
+            color: var(--soil-dark);
+            margin: 0;
+            font-size: 1.8rem;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        /* Dashboard Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 12px var(--shadow);
+            transition: transform var(--transition-normal);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card-icon {
+            font-size: 2rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+        }
+        
+        .stat-card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--soil-dark);
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-card-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        /* Dashboard Sections */
+        .dashboard-section {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .section-header h2 {
+            color: var(--soil-dark);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        
+        /* Review Queue */
+        .submissions-queue {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .submission-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-fast);
+        }
+        
+        .submission-card:hover {
+            border-color: var(--accent-gold);
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+        
+        .submission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .submission-title {
+            color: var(--soil-dark);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .submission-meta {
+            display: flex;
+            gap: 1rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin: 0.5rem 0;
+        }
+        
+        .submission-preview {
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            max-height: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .submission-preview::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, var(--bg-primary));
+        }
+        
+        .submission-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+        
+        /* Discoveries Grid */
+        .discoveries-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .discovery-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-normal);
+        }
+        
+        .discovery-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+        
+        .discovery-image {
+            height: 180px;
+            background: var(--soil-light);
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        
+        .discovery-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--accent-gold);
+            color: var(--soil-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .discovery-content {
+            padding: 1.5rem;
+        }
+        
+        .discovery-content h3 {
+            color: var(--soil-dark);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .discovery-location {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .discovery-actions {
+            display: flex;
+            gap: 0.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Did You Know */
+        .did-you-know-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .did-you-know-form,
+        .did-you-know-list {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .did-you-know-item {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .did-you-know-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .did-you-know-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .did-you-know-item-title {
+            margin: 0;
+            color: var(--soil-dark);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .did-you-know-item-meta {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .did-you-know-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        /* File Upload Styles */
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            padding: 2rem;
+            text-align: center;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-bottom: 1rem;
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--accent-gold);
+            background: rgba(212, 175, 55, 0.05);
+        }
+        
+        .file-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .file-preview-item {
+            background: var(--bg-primary);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            position: relative;
+            transition: transform var(--transition-fast);
+        }
+        
+        .file-preview-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+        
+        .remove-file-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+        
+        .file-preview-item:hover .remove-file-btn {
+            opacity: 1;
+        }
+        
+        .file-preview-img {
+            width: 100%;
+            height: 60px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-container {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 850px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            color: var(--soil-dark);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+        }
+        
+        .modal-close:hover {
+            background: var(--bg-primary);
+            color: var(--soil-dark);
+        }
+        
+        .modal-content {
+            padding: 2rem;
+        }
+        
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .dashboard-wrapper {
+                flex-direction: column;
+            }
+            
+            .archaeologist-sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+            }
+            
+            .sidebar-nav {
+                display: flex;
+                overflow-x: auto;
+                padding: 1rem;
+            }
+            
+            .nav-item {
+                white-space: nowrap;
+            }
+            
+            .discoveries-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+
+            .did-you-know-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .archaeologist-main {
+                padding: 1rem;
+            }
+            
+            .dashboard-section {
+                padding: 1.5rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .discoveries-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .discovery-form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .section-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .modal-container {
+                width: 95%;
+                max-height: 95vh;
+            }
+            
+            .modal-header,
+            .modal-content,
+            .modal-footer {
+                padding: 1.25rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .submission-actions {
+                flex-direction: column;
+            }
+            
+            .header-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="archaeologist-sidebar">
+            <div class="sidebar-header">
+                <div class="archaeologist-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="archaeologist-info">
+                    <h3 id="archaeologistName">Dr. Loading...</h3>
+                    <p id="archaeologistTitle">Senior Archaeologist</p>
+                    <p id="archaeologistInstitution"><i class="fas fa-university"></i> Loading...</p>
+                </div>
+            </div>
+            
+            <div class="archaeologist-stats">
+                <div class="stat-row">
+                    <span class="stat-label">Pending Reviews</span>
+                    <span class="stat-value" id="pendingCount">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Approved Today</span>
+                    <span class="stat-value" id="approvedToday">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Total Discoveries</span>
+                    <span class="stat-value" id="totalDiscoveries">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Accuracy Rate</span>
+                    <span class="stat-value" id="accuracyRate">0%</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-section="review">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Review Queue</span>
+                    <span class="nav-badge" id="reviewBadge">0</span>
+                </a>
+                <a href="#" class="nav-item" data-section="discoveries">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <span>Discoveries</span>
+                </a>
+                <a href="#" class="nav-item" data-section="archived">
+                    <i class="fas fa-box-archive"></i>
+                    <span>Archived</span>
+                </a>
+                <a href="#" class="nav-item" data-section="did-you-know">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Did You Know</span>
+                </a>
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-home"></i>
+                    <span>Public Site</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="login.html" class="btn btn-outline logout-btn" style="width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="archaeologist-main">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <h1 id="pageTitle">Archaeologist Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="quickReviewBtn">
+                        <i class="fas fa-play-circle"></i> Start Quick Review
+                    </button>
+                    <button class="btn btn-outline" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                        <i class="fas fa-sun"></i>
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Dashboard Overview -->
+            <section class="dashboard-section" id="dashboard-section">
+                <div class="section-header">
+                    <h2>Overview</h2>
+                    <div class="section-actions">
+                        <select class="filter-select" id="timeFilter">
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="all">All Time</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-card-value" id="avgReviewTime">--</div>
+                        <div class="stat-card-label">Avg. Review Time</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-card-value" id="approvalRate">--%</div>
+                        <div class="stat-card-label">Approval Rate</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-card-value" id="activeCollectors">0</div>
+                        <div class="stat-card-label">Active Collectors</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-icon">
+                            <i class="fas fa-globe-africa"></i>
+                        </div>
+                        <div class="stat-card-value" id="countriesCovered">0</div>
+                        <div class="stat-card-label">Countries Covered</div>
+                    </div>
+                </div>
+                
+                <div class="section-header">
+                    <h2>Recent Activity</h2>
+                    <button class="btn btn-outline btn-small" id="viewAllActivity">
+                        View All
+                    </button>
+                </div>
+                
+                <div class="submissions-queue" id="recentActivity">
+                    <!-- Recent activity will be loaded here -->
+                    <div class="loading"></div>
+                </div>
+            </section>
+            
+            <!-- Review Queue Section -->
+            <section class="dashboard-section" id="review-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Submission Review Queue</h2>
+                    <div class="section-actions">
+                        <select class="filter-select" id="reviewFilter">
+                            <option value="all">All Submissions</option>
+                            <option value="new">New (Last 24h)</option>
+                            <option value="urgent">High Priority</option>
+                            <option value="country">By Country</option>
+                        </select>
+                        <button class="btn btn-primary" id="batchReviewBtn">
+                            <i class="fas fa-bolt"></i> Batch Review
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="submissions-queue" id="reviewQueue">
+                    <!-- Review queue will be loaded here -->
+                    <div class="loading"></div>
+                </div>
+                
+                <div id="emptyQueue" style="text-align: center; padding: 3rem; color: var(--text-muted); display: none;">
+                    <i class="fas fa-check-circle fa-3x" style="margin-bottom: 1rem; color: var(--accent-green);"></i>
+                    <h3>Review Queue Empty!</h3>
+                    <p>All submissions have been reviewed. Great work!</p>
+                    <p class="form-hint">New submissions from collectors will appear here automatically.</p>
+                </div>
+            </section>
+            
+            <!-- Discoveries Management Section -->
+            <section class="dashboard-section" id="discoveries-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Manage Discoveries</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-primary" id="createDiscoveryBtn">
+                            <i class="fas fa-plus-circle"></i> Create Discovery
+                        </button>
+                        <button class="btn btn-outline" id="importDataBtn">
+                            <i class="fas fa-file-import"></i> Import Data
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="discoveries-grid" id="discoveriesList">
+                    <!-- Discoveries will be loaded here -->
+                    <div class="loading"></div>
+                </div>
+                
+                <div class="center" style="margin-top: 2rem;">
+                    <button class="btn btn-outline" id="loadMoreDiscoveries">
+                        <i class="fas fa-sync-alt"></i> Load More Discoveries
+                    </button>
+                </div>
+            </section>
+
+            <!-- Archived Discoveries Section -->
+            <section class="dashboard-section" id="archived-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Archived Discoveries</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-outline btn-small" id="refreshArchivedBtn">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="discoveries-grid" id="archivedDiscoveriesList">
+                    <!-- Archived discoveries will be loaded here -->
+                    <div class="loading"></div>
+                </div>
+
+                <div class="section-header" style="margin-top: 2.5rem;">
+                    <h2>Archived Did You Know</h2>
+                </div>
+
+                <div class="did-you-know-list" id="archivedDidYouKnowList">
+                    <!-- Archived facts will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Did You Know Section -->
+            <section class="dashboard-section" id="did-you-know-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Did You Know</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-outline btn-small" id="refreshFactsBtn">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="did-you-know-layout">
+                    <div class="did-you-know-form">
+                        <h3>Create a Did You Know</h3>
+                        <p class="form-hint">Keep facts short, verified, and ready for public display.</p>
+                        <form id="didYouKnowForm">
+                            <div class="form-group">
+                                <label class="form-label">Title *</label>
+                                <input type="text" class="form-input" id="didYouKnowTitleInput" required maxlength="80" placeholder="Short headline">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Fact *</label>
+                                <textarea class="form-input" id="didYouKnowFactInput" required rows="4" maxlength="240" placeholder="One or two sentences, concise and verified."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Source</label>
+                                <input type="text" class="form-input" id="didYouKnowSourceInput" placeholder="Optional reference or archive name">
+                            </div>
+
+                            <div class="form-actions left">
+                                <button type="submit" class="btn btn-primary" id="submitDidYouKnow">
+                                    <i class="fas fa-lightbulb"></i> Publish Fact
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="did-you-know-list" id="didYouKnowList">
+                        <!-- Facts will be loaded here -->
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+    
+    <!-- Create Discovery Modal Template -->
+    <div id="discoveryModalTemplate" style="display: none;">
+        <div style="max-width: 800px;">
+            <h2 style="color: var(--soil-dark); margin-bottom: 1.5rem;">Create New Discovery</h2>
+            
+            <form id="discoveryForm">
+                <div class="discovery-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div class="form-group">
+                        <label class="form-label">Discovery Title *</label>
+                        <input type="text" class="form-input" id="discoveryTitle" required placeholder="e.g., Ancient Burial Site in Western Kenya">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Site Type *</label>
+                        <select class="form-input" id="discoveryType" required>
+                            <option value="">Select Type</option>
+                            <option value="burial">Burial Site</option>
+                            <option value="settlement">Settlement</option>
+                            <option value="ritual">Ritual Site</option>
+                            <option value="artifact">Artifact Deposit</option>
+                            <option value="rockart">Rock Art</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Time Period *</label>
+                        <input type="text" class="form-input" id="discoveryPeriod" placeholder="e.g., Iron Age (500-1500 AD)" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Confidence Level</label>
+                        <select class="form-input" id="confidenceLevel">
+                            <option value="high">High Confidence</option>
+                            <option value="medium" selected>Medium Confidence</option>
+                            <option value="low">Low Confidence (Needs verification)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label class="form-label">Location *</label>
+                        <input type="text" class="form-input" id="discoveryLocation" required placeholder="e.g., Western Kenya, near Lake Victoria">
+                    </div>
+                    
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label class="form-label">Country *</label>
+                        <select class="form-input" id="discoveryCountry" required>
+                            <option value="">Select Country</option>
+                            <option value="Kenya">Kenya</option>
+                            <option value="Rwanda">Rwanda</option>
+                            <option value="Tanzania">Tanzania</option>
+                            <option value="Uganda">Uganda</option>
+                            <option value="Ethiopia">Ethiopia</option>
+                            <option value="Nigeria">Nigeria</option>
+                            <option value="Ghana">Ghana</option>
+                            <option value="South Africa">South Africa</option>
+                            <option value="Egypt">Egypt</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label class="form-label">Public Summary *</label>
+                        <textarea class="form-input" id="discoverySummary" rows="4" required placeholder="A brief summary for public display..."></textarea>
+                    </div>
+                    
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label class="form-label">Detailed Report</label>
+                        <textarea class="form-input" id="discoveryReport" rows="6" placeholder="Detailed archaeological analysis, findings, methodology..."></textarea>
+                    </div>
+                    
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label class="form-label">Scientific Data</label>
+                        <div class="scientific-data-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0;">
+                            <div>
+                                <label class="form-label">Artifacts Found</label>
+                                <input type="text" class="form-input" id="artifacts" placeholder="Pottery, tools, beads...">
+                            </div>
+                            <div>
+                                <label class="form-label">Estimated Age</label>
+                                <input type="text" class="form-input" id="estimatedAge" placeholder="e.g., 800-1200 years">
+                            </div>
+                            <div>
+                                <label class="form-label">Significance</label>
+                                <select class="form-input" id="significance">
+                                    <option value="high">High</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label class="form-label">Photos & Documentation *</label>
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="fas fa-camera fa-2x"></i>
+                            <p style="margin: 0.5rem 0;">Drag & drop photos or click to upload</p>
+                            <p class="form-hint" style="margin-bottom: 1rem;">Supports JPG, PNG, GIF. Max 5MB per file.</p>
+                            <input type="file" id="discoveryImages" multiple accept="image/*" style="display: none;">
+                            <button type="button" class="btn btn-outline btn-small" id="browseFilesBtn">
+                                <i class="fas fa-folder-open"></i> Browse Files
+                            </button>
+                        </div>
+                        
+                        <!-- Preview Area -->
+                        <div id="filePreview" style="margin-top: 1rem; display: none;">
+                            <h4>Selected Files</h4>
+                            <div id="previewList" class="file-preview-grid"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="cancelDiscoveryBtn">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitDiscoveryBtn">
+                        <i class="fas fa-check"></i> Create Discovery
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- JavaScript Files -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/archaeologist.js"></script>
+</body>
+</html>

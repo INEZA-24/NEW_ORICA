@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORICA | Admin Panel</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container" style="max-width: 1000px; margin: 2rem auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1 style="color: var(--soil-dark);">
+                <i class="fas fa-cogs"></i> ORICA Admin Panel
+            </h1>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <i class="fas fa-sun"></i>
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="index.html" class="btn btn-outline">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="login.html" class="btn btn-primary">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+        
+        <div class="alert" style="background: var(--accent-gold); color: var(--soil-dark); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 2rem;">
+            <i class="fas fa-shield-alt"></i> <strong>Judge/Admin Access Only</strong> - This panel is for system administration and competition judging.
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <div class="admin-card" style="background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: 0 4px 12px var(--shadow);">
+                <h3><i class="fas fa-users"></i> User Management</h3>
+                <p>Create and manage user accounts for demo purposes.</p>
+                <button onclick="showUserManagement()" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                    Manage Users
+                </button>
+            </div>
+            
+            <div class="admin-card" style="background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: 0 4px 12px var(--shadow);">
+                <h3><i class="fas fa-database"></i> Data Management</h3>
+                <p>Reset demo data and view statistics.</p>
+                <button onclick="showDataManagement()" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">
+                    Manage Data
+                </button>
+            </div>
+            
+        </div>
+        
+        <div id="adminContent" style="background: var(--bg-secondary); padding: 2rem; border-radius: var(--radius-lg); box-shadow: 0 4px 12px var(--shadow); min-height: 300px;">
+            <!-- Content will be loaded here -->
+            <div style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                <i class="fas fa-mouse-pointer fa-2x" style="margin-bottom: 1rem;"></i>
+                <h3>Select an Admin Function</h3>
+                <p>Click on any of the cards above to manage the platform.</p>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+            <p>ORICA Admin Panel v1.0 | For demonstration and competition judging purposes</p>
+        </div>
+    </div>
+    
+    <script src="js/theme.js"></script>
+    <script>
+        function showUserManagement() {
+            const users = JSON.parse(localStorage.getItem('orica_users')) || [];
+            
+            let usersHtml = '<h3><i class="fas fa-users"></i> Current Users</h3>';
+            
+            if (users.length === 0) {
+                usersHtml += '<p>No users found.</p>';
+            } else {
+                usersHtml += '<div style="overflow-x: auto;">';
+                usersHtml += '<table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">';
+                usersHtml += '<thead><tr style="background: var(--bg-primary);">';
+                usersHtml += '<th style="padding: 0.75rem; text-align: left;">ID</th>';
+                usersHtml += '<th style="padding: 0.75rem; text-align: left;">Name</th>';
+                usersHtml += '<th style="padding: 0.75rem; text-align: left;">Email</th>';
+                usersHtml += '<th style="padding: 0.75rem; text-align: left;">Role</th>';
+                usersHtml += '<th style="padding: 0.75rem; text-align: left;">Status</th>';
+                usersHtml += '<th style="padding: 0.75rem; text-align: left;">Actions</th>';
+                usersHtml += '</tr></thead><tbody>';
+                
+                users.forEach(user => {
+                    usersHtml += `<tr style="border-bottom: 1px solid var(--border-color);">`;
+                    usersHtml += `<td style="padding: 0.75rem;">${user.id}</td>`;
+                    usersHtml += `<td style="padding: 0.75rem;">${user.name}</td>`;
+                    usersHtml += `<td style="padding: 0.75rem;">${user.email}</td>`;
+                    usersHtml += `<td style="padding: 0.75rem;"><span style="background: ${user.role === 'admin' ? '#D4AF37' : user.role === 'archaeologist' ? '#388E3C' : '#8D6E63'}; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">${user.role}</span></td>`;
+                    usersHtml += `<td style="padding: 0.75rem;">${user.approved ? '✅ Approved' : '⏳ Pending'}</td>`;
+                    usersHtml += `<td style="padding: 0.75rem;">
+                        <button onclick="deleteUser(${user.id})" class="btn btn-outline" style="padding: 0.35rem 0.6rem;">
+                            <i class="fas fa-trash"></i> Remove
+                        </button>
+                    </td>`;
+                    usersHtml += `</tr>`;
+                });
+                
+                usersHtml += '</tbody></table></div>';
+            }
+            
+            usersHtml += `
+                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                    <h4><i class="fas fa-user-plus"></i> Create Demo User</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                        <button onclick="createDemoUser('collector')" class="btn btn-secondary">
+                            <i class="fas fa-users"></i> Create Collector
+                        </button>
+                        <button onclick="createDemoUser('archaeologist')" class="btn btn-primary">
+                            <i class="fas fa-user-tie"></i> Create Archaeologist
+                        </button>
+                    </div>
+                    <div style="margin-top: 1rem; color: var(--text-muted); font-size: 0.85rem;">
+                        <i class="fas fa-shield-alt"></i> Accounts are curated for demo purposes. Use Remove to keep the list predefined.
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('adminContent').innerHTML = usersHtml;
+        }
+        
+        function showDataManagement() {
+            const stats = JSON.parse(localStorage.getItem('orica_submissions'))?.length || 0;
+            const discoveries = JSON.parse(localStorage.getItem('orica_discoveries'))?.length || 0;
+            
+            const content = `
+                <h3><i class="fas fa-database"></i> Data Management</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0;">
+                    <div style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); text-align: center;">
+                        <div style="font-size: 2rem; color: var(--accent-gold);">${stats}</div>
+                        <div style="color: var(--text-secondary);">Submissions</div>
+                    </div>
+                    <div style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); text-align: center;">
+                        <div style="font-size: 2rem; color: var(--accent-gold);">${discoveries}</div>
+                        <div style="color: var(--text-secondary);">Discoveries</div>
+                    </div>
+                </div>
+                
+                <div style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); margin-top: 1.5rem;">
+                    <h4><i class="fas fa-redo"></i> Reset Demo Data</h4>
+                    <p style="color: var(--text-muted);">Reset all demo data to initial state. This will not affect user accounts.</p>
+                    <button onclick="resetDemoData()" class="btn btn-primary" style="margin-top: 1rem;">
+                        <i class="fas fa-trash-restore"></i> Reset All Demo Data
+                    </button>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">
+                        <i class="fas fa-exclamation-triangle"></i> This action cannot be undone.
+                    </p>
+                </div>
+            `;
+            
+            document.getElementById('adminContent').innerHTML = content;
+        }
+        
+        function createDemoUser(role) {
+            const users = JSON.parse(localStorage.getItem('orica_users')) || [];
+            const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
+            
+            const demoUsers = {
+                collector: {
+                    id: newId,
+                    email: `demo.collector${newId}@orica.africa`,
+                    password: 'demo123',
+                    name: `Demo Collector ${newId}`,
+                    role: 'collector',
+                    country: 'Rwanda',
+                    approved: true,
+                    createdAt: new Date().toISOString()
+                },
+                archaeologist: {
+                    id: newId,
+                    email: `demo.archaeologist${newId}@orica.africa`,
+                    password: 'demo123',
+                    name: `Demo Archaeologist ${newId}`,
+                    role: 'archaeologist',
+                    country: 'Kenya',
+                    expertise: 'Field Archaeology',
+                    approved: true,
+                    createdAt: new Date().toISOString()
+                }
+            };
+            
+            const newUser = demoUsers[role];
+            users.push(newUser);
+            localStorage.setItem('orica_users', JSON.stringify(users));
+            
+            alert(`${role.charAt(0).toUpperCase() + role.slice(1)} account created successfully!\n\nEmail: ${newUser.email}\nPassword: demo123`);
+            
+            // Refresh the view
+            showUserManagement();
+        }
+
+        function deleteUser(userId) {
+            if (!confirm('Remove this user account? This cannot be undone.')) {
+                return;
+            }
+            const users = JSON.parse(localStorage.getItem('orica_users')) || [];
+            const filtered = users.filter(u => u.id !== userId);
+            localStorage.setItem('orica_users', JSON.stringify(filtered));
+            showUserManagement();
+        }
+        
+        function resetDemoData() {
+            if (confirm('Are you sure you want to reset all demo data? This will remove all submissions and discoveries but keep user accounts.')) {
+                // Clear data
+                localStorage.removeItem('orica_submissions');
+                localStorage.removeItem('orica_discoveries');
+                localStorage.removeItem('orica_notifications');
+                
+                // Reinitialize with sample data
+                if (typeof oricaData !== 'undefined') {
+                    oricaData.initializeDatabase();
+                }
+                
+                alert('Demo data reset successfully!');
+                showDataManagement();
+            }
+        }
+    </script>
+</body>
+</html>

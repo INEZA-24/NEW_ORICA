@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORICA | Collector Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* Collector Dashboard Styles */
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+            background: var(--bg-primary);
+        }
+        
+        /* Sidebar */
+        .collector-sidebar {
+            width: 280px;
+            background: var(--soil-dark);
+            color: white;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+        
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .collector-avatar {
+            width: 80px;
+            height: 80px;
+            background: var(--accent-gold);
+            color: var(--soil-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+        
+        .collector-info h3 {
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .collector-info p {
+            color: var(--soil-light);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        
+        .collector-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .collector-stat {
+            text-align: center;
+        }
+        
+        .collector-stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 0.25rem;
+        }
+        
+        .collector-stat-label {
+            font-size: 0.8rem;
+            color: var(--soil-light);
+        }
+        
+        .sidebar-nav {
+            padding: 1.5rem;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--soil-light);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .nav-item.active {
+            background: var(--accent-gold);
+            color: var(--soil-dark);
+            font-weight: 500;
+        }
+        
+        .sidebar-footer {
+            padding: 1.5rem;
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Main Content */
+        .collector-main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-header h1 {
+            color: var(--soil-dark);
+            margin: 0;
+        }
+        
+        .notification-badge {
+            background: #dc3545;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+        
+        /* Dashboard Sections */
+        .dashboard-section {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-header h2 {
+            color: var(--soil-dark);
+            margin: 0;
+        }
+        
+        /* Submission Form */
+        .form-step {
+            display: none;
+        }
+        
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .form-progress::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+        
+        .progress-step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .step-circle {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            font-weight: 500;
+            transition: all var(--transition-fast);
+        }
+        
+        .progress-step.active .step-circle {
+            background: var(--accent-gold);
+            border-color: var(--accent-gold);
+            color: var(--soil-dark);
+        }
+        
+        .progress-step.completed .step-circle {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+        
+        .progress-step.active .step-label {
+            color: var(--soil-dark);
+            font-weight: 500;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        .form-full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .gps-container {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1rem;
+        }
+        
+        .map-preview {
+            height: 200px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-color);
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+        
+        #locationMap {
+            height: 100%;
+            width: 100%;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--accent-gold);
+            background: rgba(212, 175, 55, 0.05);
+        }
+        
+        .file-upload-area i {
+            font-size: 2rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+        }
+        
+        .file-preview {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        
+        .file-preview-item {
+            width: 100px;
+            height: 100px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .file-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .remove-file {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .audio-recorder {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .record-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: #dc3545;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all var(--transition-fast);
+        }
+        
+        .record-btn.recording {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+        
+        .audio-visualizer {
+            flex: 1;
+            height: 40px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .audio-wave {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, var(--accent-gold) 50%, transparent 100%);
+            animation: wave 1s infinite linear;
+            opacity: 0.3;
+        }
+        
+        @keyframes wave {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        /* Submissions Table */
+        .submissions-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .submissions-table th {
+            background: var(--bg-primary);
+            padding: 1rem;
+            text-align: left;
+            color: var(--soil-dark);
+            font-weight: 600;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .submissions-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background: #FFF3CD;
+            color: #856404;
+        }
+        
+        .status-approved {
+            background: #D4EDDA;
+            color: #155724;
+        }
+        
+        .status-rejected {
+            background: #F8D7DA;
+            color: #721C24;
+        }
+        
+        /* Notifications */
+        .notifications-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .notification-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-item.unread {
+            background: rgba(212, 175, 55, 0.05);
+        }
+        
+        .notification-icon {
+            color: var(--accent-gold);
+            font-size: 1.25rem;
+            margin-top: 0.25rem;
+        }
+        
+        .notification-content h4 {
+            color: var(--soil-dark);
+            margin-bottom: 0.25rem;
+        }
+        
+        .notification-content p {
+            color: var(--text-secondary);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        
+        .notification-time {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-wrapper {
+                flex-direction: column;
+            }
+            
+            .collector-sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+            }
+            
+            .collector-stats {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .sidebar-nav {
+                display: flex;
+                overflow-x: auto;
+                padding: 1rem;
+            }
+            
+            .nav-item {
+                white-space: nowrap;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .collector-main {
+                padding: 1rem;
+            }
+            
+            .dashboard-section {
+                padding: 1.5rem;
+            }
+        }
+        /* In the <style> section of collector.html, add: */
+#story {
+    width: 100%;
+    max-width: 100%;
+    min-height: 150px;
+    resize: vertical;
+    line-height: 1.5;
+    font-family: inherit;
+}
+
+/* Constrain form width on large screens */
+.form-step {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Make form grid responsive */
+@media (min-width: 1200px) {
+    .form-grid {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="collector-sidebar">
+            <div class="sidebar-header">
+                <div class="collector-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="collector-info">
+                    <h3 id="collectorName">Loading...</h3>
+                    <p id="collectorRole">Collector</p>
+                    <p id="collectorLocation"><i class="fas fa-map-marker-alt"></i> Loading...</p>
+                </div>
+            </div>
+            
+            <div class="collector-stats">
+                <div class="collector-stat">
+                    <div class="collector-stat-number" id="totalSubmissions">0</div>
+                    <div class="collector-stat-label">Total Submissions</div>
+                </div>
+                <div class="collector-stat">
+                    <div class="collector-stat-number" id="approvedSubmissions">0</div>
+                    <div class="collector-stat-label">Approved</div>
+                </div>
+                <div class="collector-stat">
+                    <div class="collector-stat-number" id="pendingSubmissions">0</div>
+                    <div class="collector-stat-label">Pending</div>
+                </div>
+                <div class="collector-stat">
+                    <div class="collector-stat-number" id="discoveryCount">0</div>
+                    <div class="collector-stat-label">Discoveries</div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="submit">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>New Submission</span>
+                </a>
+                <a href="#" class="nav-item" data-section="my-submissions">
+                    <i class="fas fa-history"></i>
+                    <span>My Submissions</span>
+                </a>
+                <a href="#" class="nav-item" data-section="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                    <span class="notification-badge" id="notificationCount">0</span>
+                </a>
+                <a href="#" class="nav-item" data-section="guidelines">
+                    <i class="fas fa-book"></i>
+                    <span>Guidelines</span>
+                </a>
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-home"></i>
+                    <span>Public Site</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="login.html" class="btn btn-outline logout-btn" style="width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="collector-main">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <h1 id="dashboardTitle">New Submission</h1>
+                <div style="display: flex; align-items: center; gap: 0.75rem; position: relative;">
+                    <button class="btn btn-primary" id="helpBtn">
+                        <i class="fas fa-question-circle"></i> Help
+                    </button>
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                        <i class="fas fa-sun"></i>
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Submission Form Section (Default) -->
+            <section class="dashboard-section" id="submit-section">
+                <div class="form-progress">
+                    <div class="progress-step active" data-step="1">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Site Info</div>
+                    </div>
+                    <div class="progress-step" data-step="2">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Storyteller</div>
+                    </div>
+                    <div class="progress-step" data-step="3">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Details</div>
+                    </div>
+                    <div class="progress-step" data-step="4">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Media</div>
+                    </div>
+                    <div class="progress-step" data-step="5">
+                        <div class="step-circle">5</div>
+                        <div class="step-label">Review</div>
+                    </div>
+                </div>
+                
+                <!-- Step 1: Site Information -->
+                <div class="form-step active" id="step-1">
+                    <h3>Site Information</h3>
+                    <p class="form-hint">Provide basic information about the archaeological site or location.</p>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Site Name *</label>
+                            <input type="text" class="form-input" id="siteName" placeholder="e.g., Ancient Burial Grounds" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Country *</label>
+                            <select class="form-input" id="country" required>
+                                <option value="">Select Country</option>
+                                <option value="rwanda">Rwanda</option>
+                                <option value="kenya">Kenya</option>
+                                <option value="tanzania">Tanzania</option>
+                                <option value="uganda">Uganda</option>
+                                <option value="ethiopia">Ethiopia</option>
+                                <option value="nigeria">Nigeria</option>
+                                <option value="ghana">Ghana</option>
+                                <option value="southafrica">South Africa</option>
+                                <option value="other">Other African Country</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group form-full-width">
+                            <label class="form-label">Location Description *</label>
+                            <input type="text" class="form-input" id="locationDesc" placeholder="e.g., Near Lake Muhazi, Eastern Province" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Latitude</label>
+                            <input type="number" step="any" class="form-input" id="latitude" placeholder="-1.9403">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Longitude</label>
+                            <input type="number" step="any" class="form-input" id="longitude" placeholder="29.8739">
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="button" class="btn btn-outline" id="getLocationBtn" style="width: 100%;">
+                                <i class="fas fa-map-marker-alt"></i> Get Current Location
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="map-preview" id="mapPreview">
+                        <div id="locationMap"></div>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Storyteller Information -->
+                <div class="form-step" id="step-2">
+                    <h3>Storyteller Information</h3>
+                    <p class="form-hint">Tell us about the person who shared this story or knowledge.</p>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Storyteller's Name *</label>
+                            <input type="text" class="form-input" id="storytellerName" placeholder="e.g., Elder Mukamana" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input type="number" class="form-input" id="storytellerAge" placeholder="e.g., 78" min="1" max="120">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Tribe/Community</label>
+                            <input type="text" class="form-input" id="storytellerTribe" placeholder="e.g., Banyarwanda">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Role in Community</label>
+                            <select class="form-input" id="storytellerRole">
+                                <option value="">Select Role</option>
+                                <option value="elder">Elder</option>
+                                <option value="chief">Chief/Leader</option>
+                                <option value="healer">Traditional Healer</option>
+                                <option value="historian">Community Historian</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group form-full-width">
+                            <label class="form-label">How did they acquire this knowledge? *</label>
+                            <select class="form-input" id="knowledgeSource" required>
+                                <option value="">Select Source</option>
+                                <option value="family">Family Tradition</option>
+                                <option value="personal">Personal Experience</option>
+                                <option value="learned">Learned from Elders</option>
+                                <option value="community">Community Knowledge</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Archaeological Details -->
+                <div class="form-step" id="step-3">
+                    <h3>Archaeological Details</h3>
+                    <p class="form-hint">Provide details about the site's archaeological context.</p>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Site Type *</label>
+                            <select class="form-input" id="siteType" required>
+                                <option value="">Select Type</option>
+                                <option value="burial">Burial Ground</option>
+                                <option value="settlement">Ancient Settlement</option>
+                                <option value="sacred">Sacred Site</option>
+                                <option value="cave">Cave/Rock Shelter</option>
+                                <option value="artifact">Artifact Location</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Time Period *</label>
+                            <select class="form-input" id="timePeriod" required>
+                                <option value="">Select Period</option>
+                                <option value="ancient">Ancient (Before 1000 AD)</option>
+                                <option value="precolonial">Pre-colonial (1000-1800 AD)</option>
+                                <option value="colonial">Colonial Period</option>
+                                <option value="modern">Modern</option>
+                                <option value="unknown">Unknown</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group form-full-width">
+                            <label class="form-label">Visible Evidence</label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 0.5rem;">
+                                <label class="checkbox-group">
+                                    <input type="checkbox" name="evidence" value="pottery"> Pottery fragments
+                                </label>
+                                <label class="checkbox-group">
+                                    <input type="checkbox" name="evidence" value="stone"> Stone tools
+                                </label>
+                                <label class="checkbox-group">
+                                    <input type="checkbox" name="evidence" value="bones"> Animal bones
+                                </label>
+                                <label class="checkbox-group">
+                                    <input type="checkbox" name="evidence" value="structures"> Structural remains
+                                </label>
+                                <label class="checkbox-group">
+                                    <input type="checkbox" name="evidence" value="rockart"> Rock art/paintings
+                                </label>
+                                <label class="checkbox-group">
+                                    <input type="checkbox" name="evidence" value="burial"> Burial mounds
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group form-full-width">
+                            <label class="form-label">The Story *</label>
+                            <textarea class="form-input" id="story" rows="8" placeholder="Tell us the story, tradition, or knowledge shared by the storyteller. Include as much detail as possible..." required></textarea>
+                            <div class="form-hint">Minimum 200 characters. This is the most important part of your submission.</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Is this a sacred site?</label>
+                            <div style="display: flex; gap: 2rem; margin-top: 0.5rem;">
+                                <label class="radio-group">
+                                    <input type="radio" name="isSacred" value="yes"> Yes
+                                </label>
+                                <label class="radio-group">
+                                    <input type="radio" name="isSacred" value="no" checked> No
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Permission to share?</label>
+                            <div style="display: flex; gap: 2rem; margin-top: 0.5rem;">
+                                <label class="radio-group">
+                                    <input type="radio" name="permission" value="yes" checked> Yes
+                                </label>
+                                <label class="radio-group">
+                                    <input type="radio" name="permission" value="no"> No
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 4: Media Upload -->
+                <div class="form-step" id="step-4">
+                    <h3>Media Documentation</h3>
+                    <p class="form-hint">Add photos, audio recordings, or other documentation to support your submission.</p>
+                    
+                    <div class="form-grid">
+                        <div class="form-group form-full-width">
+                            <label class="form-label">Photos (Maximum 5)</label>
+                            <div class="file-upload-area" id="photoUploadArea">
+                                <i class="fas fa-camera"></i>
+                                <p>Click to upload photos or drag and drop</p>
+                                <p class="form-hint">JPG, PNG up to 5MB each</p>
+                                <input type="file" id="photoUpload" accept="image/*" multiple style="display: none;">
+                            </div>
+                            <div class="file-preview" id="photoPreview"></div>
+                        </div>
+                        
+                        <div class="form-group form-full-width">
+                            <label class="form-label">Audio Recording</label>
+                            <div class="audio-recorder">
+                                <button class="record-btn" id="recordBtn">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                                <div class="audio-visualizer" id="audioVisualizer">
+                                    <div class="audio-wave" style="display: none;"></div>
+                                </div>
+                                <div class="form-hint" id="recordingStatus">Click microphone to record</div>
+                            </div>
+                            <div class="file-preview" id="audioPreview"></div>
+                            <p class="form-hint">Or <input type="file" id="audioUpload" accept="audio/*" style="display: inline; width: auto;"> upload existing audio file</p>
+                        </div>
+                        
+                        <div class="form-group form-full-width">
+                            <label class="form-label">Additional Notes</label>
+                            <textarea class="form-input" id="additionalNotes" rows="4" placeholder="Any additional information, warnings about the site, or special instructions for archaeologists..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 5: Review & Submit -->
+                <div class="form-step" id="step-5">
+                    <h3>Review Your Submission</h3>
+                    <p class="form-hint">Please review all information before submitting to ORICA.</p>
+                    
+                    <div class="review-section" style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                        <h4>Site Information</h4>
+                        <div id="reviewSiteInfo"></div>
+                    </div>
+                    
+                    <div class="review-section" style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                        <h4>Storyteller Details</h4>
+                        <div id="reviewStoryteller"></div>
+                    </div>
+                    
+                    <div class="review-section" style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                        <h4>Archaeological Context</h4>
+                        <div id="reviewContext"></div>
+                    </div>
+                    
+                    <div class="review-section" style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                        <h4>Media Attachments</h4>
+                        <div id="reviewMedia"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-group">
+                            <input type="checkbox" id="confirmAccuracy" required>
+                            I confirm that all information provided is accurate to the best of my knowledge
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-group">
+                            <input type="checkbox" id="confirmPermission" required>
+                            I have obtained necessary permissions to share this information
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Form Navigation -->
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-outline" id="prevBtn" disabled>
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn btn-primary" id="nextBtn">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="submitBtn" style="display: none;">
+                        <i class="fas fa-paper-plane"></i> Submit to ORICA
+                    </button>
+                </div>
+            </section>
+            
+            <!-- My Submissions Section -->
+            <section class="dashboard-section" id="my-submissions-section" style="display: none;">
+                <div class="section-header">
+                    <h2>My Submission History</h2>
+                    <div class="filter-controls">
+                        <select class="filter-select" id="statusFilter">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="submissions-table" id="submissionsTable">
+                        <thead>
+                            <tr>
+                                <th>Site Name</th>
+                                <th>Location</th>
+                                <th>Submitted</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submissionsList">
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="noSubmissions" style="text-align: center; padding: 3rem; color: var(--text-muted); display: none;">
+                    <i class="fas fa-inbox fa-3x" style="margin-bottom: 1rem;"></i>
+                    <h3>No Submissions Yet</h3>
+                    <p>Start by submitting your first oral history story.</p>
+                    <button class="btn btn-primary" id="startFirstSubmission">
+                        <i class="fas fa-plus-circle"></i> Create First Submission
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Notifications Section -->
+            <section class="dashboard-section" id="notifications-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Notifications</h2>
+                    <button class="btn btn-outline" id="markAllReadBtn">
+                        <i class="fas fa-check-double"></i> Mark All as Read
+                    </button>
+                </div>
+                
+                <div class="notifications-list" id="notificationsList">
+                    <!-- Filled by JavaScript -->
+                </div>
+                
+                <div id="noNotifications" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                    <i class="fas fa-bell-slash fa-3x" style="margin-bottom: 1rem;"></i>
+                    <h3>No Notifications</h3>
+                    <p>You're all caught up! New notifications will appear here.</p>
+                </div>
+            </section>
+            
+            <!-- Guidelines Section -->
+            <section class="dashboard-section" id="guidelines-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Collector Guidelines</h2>
+                </div>
+                
+                <div class="guidelines-content">
+                    <div class="guideline-card" style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                        <h3><i class="fas fa-handshake"></i> Ethical Guidelines</h3>
+                        <ul style="color: var(--text-secondary); margin: 1rem 0; padding-left: 1.5rem;">
+                            <li>Always obtain informed consent from storytellers</li>
+                            <li>Respect sacred or restricted knowledge</li>
+                            <li>Be transparent about how information will be used</li>
+                            <li>Prioritize community benefit and respect</li>
+                            <li>Follow local cultural protocols and traditions</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="guideline-card" style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                        <h3><i class="fas fa-clipboard-check"></i> Submission Quality</h3>
+                        <ul style="color: var(--text-secondary); margin: 1rem 0; padding-left: 1.5rem;">
+                            <li>Provide as much detail as possible in stories</li>
+                            <li>Include precise location information when safe</li>
+                            <li>Take clear, well-lit photographs</li>
+                            <li>Record audio in quiet environments</li>
+                            <li>Note any uncertainties or gaps in knowledge</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="guideline-card" style="background: var(--bg-primary); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                        <h3><i class="fas fa-shield-alt"></i> Safety & Privacy</h3>
+                        <ul style="color: var(--text-secondary); margin: 1rem 0; padding-left: 1.5rem;">
+                            <li>Never put yourself or others in danger</li>
+                            <li>Respect privacy of individuals and communities</li>
+                            <li>Follow local laws and regulations</li>
+                            <li>Report any concerns to ORICA administrators</li>
+                            <li>Use secure methods for data storage and transfer</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert" style="background: var(--accent-gold); color: var(--soil-dark); padding: 1rem; border-radius: var(--radius-md);">
+                        <i class="fas fa-info-circle"></i> <strong>Need Help?</strong> Contact ORICA support at support@orica.africa or call +250 700 000 000.
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- JavaScript Files -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/collector.js"></script>
+</body>
+</html>
